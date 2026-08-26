@@ -70,6 +70,13 @@ o Terraform cuida da forma. Sem isso, todo `apply` desfaria o último deploy.
 sozinha, ele nasce sem retenção — e log sem retenção fica guardado, e cobrado,
 para sempre.
 
+## O laboratório de RDS
+
+O banco de produção é o Neon, gratuito. Para estudar RDS de verdade existe
+`lab-rds/`, com estado separado: você aplica no sábado, estuda e destrói no
+domingo. Ligado o mês inteiro custaria cerca de US$ 14, quase três vezes o
+orçamento de alerta.
+
 ## Desligar tudo
 
 ```bash

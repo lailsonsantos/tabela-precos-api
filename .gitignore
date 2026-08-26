@@ -17,8 +17,11 @@ application-local.yml
 .DS_Store
 
 # Terraform
-infra/.terraform/
-infra/.terraform.lock.hcl
+# Sem barra no começo o padrão casa em qualquer nível: infra/.terraform/ e
+# infra/lab-rds/.terraform/. O diretório guarda o provider baixado, que
+# sozinho passa de 700 MB.
+.terraform/
+.terraform.lock.hcl
 *.tfstate
 *.tfstate.*
 terraform.tfvars
