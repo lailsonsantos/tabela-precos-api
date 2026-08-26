@@ -7,6 +7,12 @@ bucket — e dividir isso em três estados obrigaria a inventar um jeito de um
 ler a saída do outro. Cada repositório publica o seu artefato; quem cria os
 recursos é este diretório.
 
+## Pela linha de comando
+
+Os verbos do dia a dia — publicar, conferir, medir custo, desligar — estão em
+[`cli/`](cli/), com um README explicando quando usar CLI e quando usar
+Terraform. Comece por `cli/00-verificar.sh`.
+
 ## A ordem importa
 
 ```bash
