@@ -47,6 +47,12 @@ public class CatalogoService {
                 .map(preco -> montar(preco, porEscopo.getOrDefault(preco.getProduto().getCategoria(), global)));
     }
 
+    public FiltrosDoCatalogo filtros() {
+        return precos.ultimaData()
+                .map(dia -> new FiltrosDoCatalogo(dia, precos.categoriasDe(dia), precos.marcasDe(dia)))
+                .orElseGet(FiltrosDoCatalogo::vazio);
+    }
+
     public List<PontoDoHistorico> historico(String sku) {
         return precos.historicoDoSku(sku).stream()
                 .map(preco -> new PontoDoHistorico(preco.getData(), preco.getPrecoBaseBrl()))

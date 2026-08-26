@@ -55,4 +55,17 @@ public interface PrecoDiarioRepository extends JpaRepository<PrecoDiario, PrecoD
             ORDER BY p.data ASC
             """)
     List<PrecoDiario> historicoDoSku(@Param("sku") String sku);
+
+    /**
+     * As opções que a tela oferece nos filtros.
+     *
+     * <p>Sai da tabela do dia, e não de uma lista fixa no código: categoria
+     * que o fornecedor parou de mandar some do filtro sozinha, em vez de
+     * virar uma opção que não devolve nada.
+     */
+    @Query("SELECT DISTINCT p.produto.categoria FROM PrecoDiario p WHERE p.data = :data ORDER BY 1")
+    List<String> categoriasDe(@Param("data") LocalDate data);
+
+    @Query("SELECT DISTINCT p.produto.marca FROM PrecoDiario p WHERE p.data = :data ORDER BY 1")
+    List<String> marcasDe(@Param("data") LocalDate data);
 }

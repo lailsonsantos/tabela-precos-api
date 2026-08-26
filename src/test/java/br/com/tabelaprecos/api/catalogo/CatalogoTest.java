@@ -71,6 +71,44 @@ class CatalogoTest extends SuporteDeIntegracao {
     }
 
     @Test
+    void os_filtros_saem_da_tabela_do_dia() throws Exception {
+        mockMvc.perform(get("/catalogo/filtros"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.dataReferencia").value(DIA.toString()))
+                .andExpect(jsonPath("$.categorias.length()").value(2))
+                .andExpect(jsonPath("$.categorias[0]").value("APPLE LACRADO"))
+                .andExpect(jsonPath("$.marcas.length()").value(1))
+                .andExpect(jsonPath("$.marcas[0]").value("APPLE"));
+    }
+
+    @Test
+    void ordena_por_preco_nos_dois_sentidos_e_por_nome() throws Exception {
+        mockMvc.perform(get("/catalogo").param("ordem", "preco_asc"))
+                .andExpect(jsonPath("$.content[0].sku").value("132550-8"));
+        mockMvc.perform(get("/catalogo").param("ordem", "preco_desc"))
+                .andExpect(jsonPath("$.content[0].sku").value("126343-5"));
+        mockMvc.perform(get("/catalogo").param("ordem", "nome"))
+                .andExpect(jsonPath("$.content[0].nome").value("APPLE GALAXY A07 128GB AZUL"));
+    }
+
+    @Test
+    @DisplayName("ordem fora da lista é recusada, para ninguém ordenar por custo")
+    void ordem_desconhecida_e_recusada() throws Exception {
+        mockMvc.perform(get("/catalogo").param("ordem", "custoUsd"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void filtros_de_catalogo_vazio_nao_quebram() throws Exception {
+        precos.deleteAllInBatch();
+        produtos.deleteAllInBatch();
+
+        mockMvc.perform(get("/catalogo/filtros"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.categorias.length()").value(0));
+    }
+
+    @Test
     void tamanho_de_pagina_absurdo_e_recusado() throws Exception {
         mockMvc.perform(get("/catalogo").param("tamanho", "5000"))
                 .andExpect(status().isBadRequest());
