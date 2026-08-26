@@ -1,6 +1,7 @@
 package br.com.tabelaprecos.api.catalogo;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
@@ -33,6 +34,7 @@ public interface PrecoDiarioRepository extends JpaRepository<PrecoDiario, PrecoD
               AND (:categoria = '' OR produto.categoria = :categoria)
               AND (:marca = '' OR produto.marca = :marca)
               AND (:busca = '' OR LOWER(produto.nomeExibicao) LIKE LOWER(CONCAT('%', :busca, '%')))
+              AND (:semSelecao = TRUE OR produto.sku IN :skus)
             """,
             value = """
             SELECT p FROM PrecoDiario p
@@ -41,12 +43,15 @@ public interface PrecoDiarioRepository extends JpaRepository<PrecoDiario, PrecoD
               AND (:categoria = '' OR produto.categoria = :categoria)
               AND (:marca = '' OR produto.marca = :marca)
               AND (:busca = '' OR LOWER(produto.nomeExibicao) LIKE LOWER(CONCAT('%', :busca, '%')))
+              AND (:semSelecao = TRUE OR produto.sku IN :skus)
             """)
     Page<PrecoDiario> doDia(
             @Param("data") LocalDate data,
             @Param("categoria") String categoria,
             @Param("marca") String marca,
             @Param("busca") String busca,
+            @Param("semSelecao") boolean semSelecao,
+            @Param("skus") Collection<String> skus,
             Pageable pagina);
 
     @Query("""
@@ -63,6 +68,25 @@ public interface PrecoDiarioRepository extends JpaRepository<PrecoDiario, PrecoD
      * que o fornecedor parou de mandar some do filtro sozinha, em vez de
      * virar uma opção que não devolve nada.
      */
+    /** As datas que existem, da mais nova para a mais velha. */
+    @Query("SELECT DISTINCT p.data FROM PrecoDiario p ORDER BY 1 DESC")
+    List<LocalDate> datasDisponiveis();
+
+    /** Os preços de um dia inteiro, para comparar com outro. */
+    @Query("SELECT p FROM PrecoDiario p JOIN FETCH p.produto WHERE p.data = :data")
+    List<PrecoDiario> doDiaInteiro(@Param("data") LocalDate data);
+
+    /**
+     * O preço anterior dos produtos que estão na página, numa consulta só.
+     * Buscar um a um seria uma ida ao banco por cartão da vitrine.
+     */
+    @Query("""
+            SELECT p FROM PrecoDiario p
+            WHERE p.data = :data AND p.produto.sku IN :skus
+            """)
+    List<PrecoDiario> doDiaParaOsSkus(
+            @Param("data") LocalDate data, @Param("skus") Collection<String> skus);
+
     @Query("SELECT DISTINCT p.produto.categoria FROM PrecoDiario p WHERE p.data = :data ORDER BY 1")
     List<String> categoriasDe(@Param("data") LocalDate data);
 

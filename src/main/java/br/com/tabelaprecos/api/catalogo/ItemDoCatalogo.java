@@ -23,5 +23,7 @@ public record ItemDoCatalogo(
         String categoria,
         BigDecimal precoBrl,
         BigDecimal precoSemDescontoBrl,
+        /** Nulo quando o produto é novo ou o preço não mudou. */
+        Variacao variacao,
         LocalDate atualizadoEm) {
 }

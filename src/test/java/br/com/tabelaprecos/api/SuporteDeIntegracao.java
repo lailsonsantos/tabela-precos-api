@@ -3,7 +3,10 @@ package br.com.tabelaprecos.api;
 import br.com.tabelaprecos.api.catalogo.PrecoDiarioRepository;
 import br.com.tabelaprecos.api.catalogo.ProdutoRepository;
 import br.com.tabelaprecos.api.importacao.ImportacaoRepository;
+import br.com.tabelaprecos.api.cotacao.CotacaoRepository;
 import br.com.tabelaprecos.api.importacao.NovaImportacao;
+import br.com.tabelaprecos.api.parametro.Parametro;
+import br.com.tabelaprecos.api.parametro.ParametroRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -58,12 +61,26 @@ public abstract class SuporteDeIntegracao {
     @Autowired protected ProdutoRepository produtos;
     @Autowired protected PrecoDiarioRepository precos;
     @Autowired protected ImportacaoRepository importacoes;
+    @Autowired protected ParametroRepository parametros;
+    @Autowired protected CotacaoRepository cotacoes;
 
     @BeforeEach
     void limparOBanco() {
         precos.deleteAllInBatch();
         produtos.deleteAllInBatch();
         importacoes.deleteAllInBatch();
+
+        // Parâmetro e cotação são estado compartilhado e sobrevivem à troca de
+        // classe de teste. Um teste que ajusta o desconto para 20% deixaria o
+        // próximo vendo preço com desconto sem nada no código dele explicando
+        // por quê — e o culpado seria outro arquivo.
+        parametros.deleteAll();
+        parametros.save(new Parametro(Parametro.GLOBAL));
+
+        cotacoes.findAll().forEach(cotacao -> {
+            cotacao.atualizar(COTACAO);
+            cotacoes.save(cotacao);
+        });
     }
 
     protected static NovaImportacao.ItemImportado item(

@@ -1,9 +1,11 @@
 package br.com.tabelaprecos.api.catalogo;
 
+import java.time.LocalDate;
 import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,6 +21,9 @@ public class CatalogoController {
 
     private static final int TAMANHO_MAXIMO = 100;
 
+    /** Um link com mil SKUs não é uma seleção: é a tabela inteira disfarçada. */
+    private static final int SELECAO_MAXIMA = 60;
+
     private final CatalogoService catalogo;
 
     public CatalogoController(CatalogoService catalogo) {
@@ -30,6 +35,7 @@ public class CatalogoController {
             @RequestParam(required = false) String busca,
             @RequestParam(required = false) String categoria,
             @RequestParam(required = false) String marca,
+            @RequestParam(required = false) List<String> skus,
             @RequestParam(defaultValue = "0") int pagina,
             @RequestParam(defaultValue = "24") int tamanho,
             @RequestParam(defaultValue = "preco_asc") String ordem) {
@@ -40,7 +46,43 @@ public class CatalogoController {
                     "página precisa ser zero ou mais e tamanho entre 1 e " + TAMANHO_MAXIMO);
         }
 
-        return catalogo.vitrine(busca, categoria, marca, PageRequest.of(pagina, tamanho, ordenacao(ordem)));
+        List<String> selecionados = skus == null ? List.of() : skus;
+        if (selecionados.size() > SELECAO_MAXIMA) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "seleção de no máximo " + SELECAO_MAXIMA + " produtos por link");
+        }
+
+        return catalogo.vitrine(
+                busca, categoria, marca, selecionados, PageRequest.of(pagina, tamanho, ordenacao(ordem)));
+    }
+
+    /** As datas com tabela carregada, da mais nova para a mais velha. */
+    @GetMapping("/datas")
+    public List<LocalDate> datas() {
+        return catalogo.datas();
+    }
+
+    /**
+     * O que mudou entre duas tabelas.
+     *
+     * <p>É público como o resto do catálogo: só compara preço de venda, e o
+     * cliente que recebeu duas tabelas por WhatsApp já podia fazer essa conta.
+     */
+    @GetMapping("/comparacao")
+    public Comparacao comparar(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate de,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate para) {
+
+        if (de.isAfter(para)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "a data inicial precisa vir antes da final");
+        }
+        if (de.equals(para)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "escolha duas datas diferentes");
+        }
+        return catalogo.comparar(de, para);
     }
 
     /**
