@@ -2,7 +2,7 @@ spring:
   application:
     name: tabela-precos-api
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/tabela_precos}
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/tabela_precos}
     username: ${DB_USUARIO:tabela}
     password: ${DB_SENHA:tabela}
   jpa:
@@ -17,6 +17,14 @@ spring:
     enabled: true
 
 app:
+  cors:
+    # Endereços do front que podem chamar esta API. Em produção, o domínio do
+    # CloudFront entra aqui — e nada de "*".
+    origens: ${CORS_ORIGENS:http://localhost:5173,http://localhost:5174}
+  admin:
+    # Só valem na primeira subida, quando ainda não existe administrador.
+    email: ${ADMIN_EMAIL:}
+    senha: ${ADMIN_SENHA:}
   jwt:
     # Sem valor padrão de propósito: este repositório é público, e um segredo
     # com padrão é um segredo que vai para produção sem ninguém perceber.

@@ -10,7 +10,9 @@ services:
       POSTGRES_USER: tabela
       POSTGRES_PASSWORD: tabela
     ports:
-      - "5432:5432"
+      # 5433 por padrão porque a 5432 costuma já estar ocupada por outro
+      # Postgres na máquina. Trocar: DB_PORTA=5432 docker compose up -d
+      - "${DB_PORTA:-5433}:5432"
     volumes:
       - postgres-dados:/var/lib/postgresql/data
     healthcheck:

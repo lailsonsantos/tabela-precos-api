@@ -2,7 +2,9 @@ package br.com.tabelaprecos.api.seguranca;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -70,6 +72,25 @@ class SegurancaTest extends SuporteDeIntegracao {
                                 {"email": "admin@teste.local", "senha": ""}
                                 """))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("o front liberado consegue chamar a API do navegador")
+    void origem_conhecida_recebe_permissao() throws Exception {
+        mockMvc.perform(options("/catalogo")
+                        .header("Origin", "http://localhost:5173")
+                        .header("Access-Control-Request-Method", "GET"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
+    }
+
+    @Test
+    @DisplayName("origem desconhecida não recebe permissão")
+    void origem_estranha_e_barrada() throws Exception {
+        mockMvc.perform(options("/catalogo")
+                        .header("Origin", "https://site-qualquer.example")
+                        .header("Access-Control-Request-Method", "GET"))
+                .andExpect(status().isForbidden());
     }
 
     @Test

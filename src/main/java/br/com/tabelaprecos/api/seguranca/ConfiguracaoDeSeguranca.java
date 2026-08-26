@@ -3,6 +3,8 @@ package br.com.tabelaprecos.api.seguranca;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -17,6 +19,9 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 @Configuration
 public class ConfiguracaoDeSeguranca {
@@ -26,6 +31,7 @@ public class ConfiguracaoDeSeguranca {
     @Bean
     SecurityFilterChain filtro(HttpSecurity http) throws Exception {
         return http
+                .cors(Customizer.withDefaults())
                 // API sem sessão e sem formulário: não há cookie para um site
                 // de terceiros forjar, então CSRF não se aplica.
                 .csrf(AbstractHttpConfigurer::disable)
@@ -42,6 +48,29 @@ public class ConfiguracaoDeSeguranca {
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .build();
+    }
+
+    /**
+     * O nome deste bean importa: o Spring Security procura por
+     * {@code corsConfigurationSource} pelo nome, não pelo tipo. Com qualquer
+     * outro nome o filtro de CORS não é instalado, a requisição de preflight
+     * cai na regra que nega tudo e o navegador recebe 403 — sem nenhuma pista
+     * de que o problema era o nome de um bean.
+     */
+    @Bean
+    CorsConfigurationSource corsConfigurationSource(PropriedadesCors propriedades) {
+        CorsConfiguration regra = new CorsConfiguration();
+        regra.setAllowedOrigins(propriedades.origens());
+        regra.setAllowedMethods(List.of("GET", "POST", "PUT", "OPTIONS"));
+        regra.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        // O token vai no cabeçalho Authorization, não em cookie: sem
+        // credenciais, uma origem esquecida na lista não vira sessão alheia.
+        regra.setAllowCredentials(false);
+        regra.setMaxAge(Duration.ofHours(1));
+
+        UrlBasedCorsConfigurationSource origem = new UrlBasedCorsConfigurationSource();
+        origem.registerCorsConfiguration("/**", regra);
+        return origem;
     }
 
     @Bean

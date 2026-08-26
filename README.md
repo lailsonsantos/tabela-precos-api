@@ -64,7 +64,8 @@ histórico.
 | `JWT_SEGREDO`         | sim         | Assina o token; mínimo de 32 caracteres          |
 | `ADMIN_EMAIL`         | primeira subida | Cria o primeiro administrador                |
 | `ADMIN_SENHA`         | primeira subida | Senha dele, guardada em BCrypt               |
-| `DB_URL`, `DB_USUARIO`, `DB_SENHA` | não | Padrão aponta para o compose local        |
+| `DB_URL`, `DB_USUARIO`, `DB_SENHA` | não | Padrão aponta para o compose local, na porta 5433 |
+| `DB_PORTA`            | não         | Porta que o compose publica; padrão 5433         |
 | `JWT_VALIDADE_MINUTOS`| não         | Padrão 480                                       |
 
 `JWT_SEGREDO` não tem valor padrão de propósito: este repositório é público, e
