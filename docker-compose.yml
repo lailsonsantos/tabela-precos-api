@@ -1,0 +1,23 @@
+# Banco de desenvolvimento. Os testes não usam este container: o Testcontainers
+# sobe um Postgres próprio e descartável, para um teste nunca depender do
+# estado que outro deixou.
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: tabela-precos-db
+    environment:
+      POSTGRES_DB: tabela_precos
+      POSTGRES_USER: tabela
+      POSTGRES_PASSWORD: tabela
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tabela -d tabela_precos"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-dados:

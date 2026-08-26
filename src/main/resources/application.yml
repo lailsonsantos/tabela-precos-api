@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: tabela-precos-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/tabela_precos}
+    username: ${DB_USUARIO:tabela}
+    password: ${DB_SENHA:tabela}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+
+app:
+  jwt:
+    # Sem valor padrão de propósito: este repositório é público, e um segredo
+    # com padrão é um segredo que vai para produção sem ninguém perceber.
+    segredo: ${JWT_SEGREDO:}
+    validade-minutos: ${JWT_VALIDADE_MINUTOS:480}
+
+server:
+  error:
+    include-message: always
