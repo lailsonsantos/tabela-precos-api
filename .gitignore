@@ -1,0 +1,17 @@
+build/
+.gradle/
+bin/
+out/
+target/
+
+.idea/
+*.iml
+.vscode/
+
+# Dados reais do fornecedor — NUNCA versionar.
+*.xlsx
+
+.env
+application-local.properties
+application-local.yml
+.DS_Store
