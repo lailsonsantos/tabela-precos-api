@@ -5,6 +5,7 @@ import java.time.Instant;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.stereotype.Component;
 import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.s3.S3Configuration;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.presigner.model.PutObjectPresignRequest;
@@ -32,7 +33,11 @@ public class GeradorS3 implements GeradorDeUrlAssinada {
         S3Presigner.Builder construtor =
                 S3Presigner.builder().region(Region.of(propriedades.regiao()));
         if (!propriedades.endpoint().isEmpty()) {
-            construtor.endpointOverride(URI.create(propriedades.endpoint()));
+            // Endpoint próprio é sempre LocalStack ou compatível, e esses só
+            // entendem o formato com o bucket no caminho, não no subdomínio.
+            construtor.endpointOverride(URI.create(propriedades.endpoint()))
+                    .serviceConfiguration(
+                            S3Configuration.builder().pathStyleAccessEnabled(true).build());
         }
         this.assinador = construtor.build();
     }
