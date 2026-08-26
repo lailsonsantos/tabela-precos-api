@@ -26,10 +26,25 @@ public class CatalogoController {
 
     private final CatalogoService catalogo;
 
+    /** @param catalogo onde mora a regra; o controlador só valida entrada. */
     public CatalogoController(CatalogoService catalogo) {
         this.catalogo = catalogo;
     }
 
+    /**
+     * A vitrine.
+     *
+     * @param busca trecho do nome do produto
+     * @param categoria aba de origem da planilha
+     * @param marca fabricante
+     * @param skus seleção vinda de um link compartilhado
+     * @param pagina índice da página, começando em zero
+     * @param tamanho itens por página, no máximo 100
+     * @param ordem {@code preco_asc}, {@code preco_desc} ou {@code nome}
+     * @return uma página de itens sem custo e sem markup
+     * @throws org.springframework.web.server.ResponseStatusException se a
+     *     paginação, a seleção ou a ordem vierem fora do aceito
+     */
     @GetMapping
     public Page<ItemDoCatalogo> listar(
             @RequestParam(required = false) String busca,
@@ -100,11 +115,18 @@ public class CatalogoController {
         };
     }
 
+    /** @return as opções que a tela oferece nos filtros. */
     @GetMapping("/filtros")
     public FiltrosDoCatalogo filtros() {
         return catalogo.filtros();
     }
 
+    /**
+     * @param sku código do produto
+     * @return a linha do tempo de preço
+     * @throws org.springframework.web.server.ResponseStatusException 404 se o
+     *     SKU nunca apareceu em tabela nenhuma
+     */
     @GetMapping("/{sku}/historico")
     public List<PontoDoHistorico> historico(@PathVariable String sku) {
         List<PontoDoHistorico> pontos = catalogo.historico(sku);

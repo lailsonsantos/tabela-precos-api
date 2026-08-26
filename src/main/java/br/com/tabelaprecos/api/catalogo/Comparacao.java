@@ -18,6 +18,10 @@ public record Comparacao(
         List<ItemComparado> sairam,
         List<ItemComparado> mudaram) {
 
+    /**
+     * @return quantas linhas a comparação tem no total, para a tela decidir se
+     *     vale a pena mostrar alguma coisa
+     */
     public int totalDeMudancas() {
         return entraram.size() + sairam.size() + mudaram.size();
     }

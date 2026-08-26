@@ -57,6 +57,25 @@ val pacoteDoLambda by tasks.registering(Zip::class) {
 
 tasks.named("build") { dependsOn(pacoteDoLambda) }
 
+/**
+ * O doclint fica ligado em tudo menos no grupo `missing`.
+ *
+ * O que ele passa a cobrar são erros de verdade: `@param` com nome que não
+ * existe mais depois de um refactor, `{@link}` apontando para classe apagada,
+ * HTML quebrado. Esses envelhecem em silêncio e o build agora não deixa.
+ *
+ * O grupo `missing` fica de fora por escolha: ele exigiria frase de resumo em
+ * todo getter e uma linha de `@param` para cada um dos treze campos de um DTO
+ * de exibição. Isso produz cerimônia, não clareza — e cerimônia obrigatória
+ * ensina o time a escrever javadoc vazio só para o build passar.
+ */
+tasks.withType<Javadoc>().configureEach {
+    (options as StandardJavadocDocletOptions).apply {
+        encoding = "UTF-8"
+        addStringOption("Xdoclint:all,-missing", "-quiet")
+    }
+}
+
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
 

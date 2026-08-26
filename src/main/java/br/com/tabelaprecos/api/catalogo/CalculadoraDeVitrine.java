@@ -19,8 +19,19 @@ import org.springframework.stereotype.Component;
 @Component
 public class CalculadoraDeVitrine {
 
+    /** Instanciada pelo Spring; não guarda estado. */
+    public CalculadoraDeVitrine() {
+    }
+
     private static final int CENTAVOS = 2;
 
+    /**
+     * Aplica desconto e acréscimos sobre o preço que o importador gravou.
+     *
+     * @param precoBase preço de tabela, já com dólar, markup e frete
+     * @param ajuste percentuais em vigor para o escopo do produto
+     * @return a conta aberta, com as parcelas fechando com o total
+     */
     public PrecoDeVitrine aplicar(BigDecimal precoBase, Parametro ajuste) {
         // Desconto e acréscimo viram centavo antes de entrar na soma, e o
         // total sai das parcelas já arredondadas. Quem olha a tela confere a

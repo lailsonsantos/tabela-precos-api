@@ -23,6 +23,11 @@ public class CatalogoService {
     private final ParametroRepository parametros;
     private final CalculadoraDeVitrine calculadora;
 
+    /**
+     * @param precos de onde saem os retratos diários
+     * @param parametros os ajustes comerciais, carregados de uma vez por página
+     * @param calculadora aplica os ajustes na leitura
+     */
     public CatalogoService(
             PrecoDiarioRepository precos,
             ParametroRepository parametros,
@@ -32,6 +37,17 @@ public class CatalogoService {
         this.calculadora = calculadora;
     }
 
+    /**
+     * A página do catálogo, sempre sobre a tabela mais recente.
+     *
+     * @param busca trecho do nome; vazio ou nulo não filtra
+     * @param categoria nome exato da aba de origem; vazio ou nulo não filtra
+     * @param marca nome exato da marca; vazio ou nulo não filtra
+     * @param skus seleção vinda de um link compartilhado; vazia significa tudo
+     * @param pagina página e ordenação, já validadas pelo controlador
+     * @return itens sem custo e sem markup, cada um com a variação desde a
+     *     tabela anterior quando ela existe
+     */
     public Page<ItemDoCatalogo> vitrine(
             String busca, String categoria, String marca, List<String> skus, Pageable pagina) {
 
@@ -79,16 +95,30 @@ public class CatalogoService {
                         preco -> preco.getProduto().getSku(), PrecoDiario::getPrecoBaseBrl));
     }
 
+    /**
+     * @return as datas com tabela carregada, da mais nova para a mais velha
+     */
     public List<LocalDate> datas() {
         return precos.datasDisponiveis();
     }
 
+    /**
+     * @return as categorias e marcas que existem na tabela do dia, para a tela
+     *     não oferecer filtro que não devolve nada
+     */
     public FiltrosDoCatalogo filtros() {
         return precos.ultimaData()
                 .map(dia -> new FiltrosDoCatalogo(dia, precos.categoriasDe(dia), precos.marcasDe(dia)))
                 .orElseGet(FiltrosDoCatalogo::vazio);
     }
 
+    /**
+     * A linha do tempo de um produto, em preço de tabela.
+     *
+     * @param sku código do produto
+     * @return um ponto por tabela carregada, da mais velha para a mais nova;
+     *     vazio se o SKU nunca apareceu
+     */
     public List<PontoDoHistorico> historico(String sku) {
         return precos.historicoDoSku(sku).stream()
                 .map(preco -> new PontoDoHistorico(preco.getData(), preco.getPrecoBaseBrl()))
@@ -101,6 +131,10 @@ public class CatalogoService {
      * <p>As duas datas vêm inteiras para a memória. São novecentas linhas por
      * data — comparar no banco renderia uma consulta difícil de ler para
      * economizar alguns milissegundos numa tela que ninguém abre o dia todo.
+     *
+     * @param de data da tabela mais antiga
+     * @param para data da tabela mais recente
+     * @return as três listas, com as mudanças ordenadas pelo maior movimento
      */
     public Comparacao comparar(LocalDate de, LocalDate para) {
         Map<String, PrecoDiario> antes = porSku(precos.doDiaInteiro(de));

@@ -33,15 +33,25 @@ public class Cotacao {
     protected Cotacao() {
     }
 
+    /**
+     * Registra uma cotação nova e a hora em que ela passou a valer.
+     *
+     * <p>As tabelas já importadas não mudam: cada linha de {@code preco_diario}
+     * guardou a cotação do dia em que foi calculada.
+     *
+     * @param valorBrl quantos reais vale um dólar
+     */
     public void atualizar(BigDecimal valorBrl) {
         this.valorBrl = valorBrl;
         this.atualizadoEm = Instant.now();
     }
 
+    /** @return quantos reais vale um dólar hoje. */
     public BigDecimal getValorBrl() {
         return valorBrl;
     }
 
+    /** @return quando alguém mexeu nisto pela última vez. */
     public Instant getAtualizadoEm() {
         return atualizadoEm;
     }

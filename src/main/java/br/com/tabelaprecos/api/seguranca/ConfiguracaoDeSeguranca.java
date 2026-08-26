@@ -23,11 +23,28 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+/**
+ * Quem entra onde.
+ *
+ * <p>A ordem das regras importa: elas são avaliadas de cima para baixo e a
+ * primeira que casa decide. Por isso {@code anyRequest().denyAll()} fica por
+ * último — ele é a rede embaixo do trapézio, não a regra principal.
+ */
 @Configuration
 public class ConfiguracaoDeSeguranca {
 
+    /** Instanciada pelo Spring. */
+    public ConfiguracaoDeSeguranca() {
+    }
+
     private static final String ALGORITMO = "HmacSHA256";
 
+    /**
+     * @param http construtor da cadeia de filtros
+     * @return a cadeia, com a vitrine aberta e o resto fechado
+     * @throws Exception se a configuração for inválida, o que derruba a
+     *     aplicação na subida em vez de deixar rota exposta
+     */
     @Bean
     SecurityFilterChain filtro(HttpSecurity http) throws Exception {
         return http

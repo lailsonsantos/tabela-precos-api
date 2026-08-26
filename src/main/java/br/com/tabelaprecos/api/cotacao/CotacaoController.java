@@ -22,16 +22,27 @@ public class CotacaoController {
 
     private final CotacaoRepository cotacoes;
 
+    /** @param cotacoes repositório da tabela de uma linha só. */
     public CotacaoController(CotacaoRepository cotacoes) {
         this.cotacoes = cotacoes;
     }
 
+    /**
+     * @return a cotação em vigor; é o que o importador consulta antes de
+     *     calcular a tabela do dia
+     */
     @GetMapping
     @Transactional(readOnly = true)
     public Valor atual() {
         return Valor.de(unica());
     }
 
+    /**
+     * Troca a cotação. Vale a partir da próxima importação.
+     *
+     * @param nova o valor novo, entre 0,01 e 100
+     * @return a cotação já gravada, com a hora da mudança
+     */
     @PutMapping
     @Transactional
     public Valor atualizar(@RequestBody @Valid NovaCotacao nova) {
@@ -57,6 +68,10 @@ public class CotacaoController {
             @NotNull @DecimalMin("0.01") @DecimalMax("100.00") BigDecimal valorBrl) {
     }
 
+    /**
+     * @param valorBrl quantos reais vale um dólar
+     * @param atualizadoEm quando esse valor passou a valer
+     */
     public record Valor(BigDecimal valorBrl, Instant atualizadoEm) {
 
         static Valor de(Cotacao cotacao) {
