@@ -24,6 +24,10 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.flywaydb:flyway-core")
+    // Só o presigner: o upload vai do navegador direto ao bucket, então a API
+    // não precisa do cliente de transferência.
+    implementation(platform("software.amazon.awssdk:bom:2.34.0"))
+    implementation("software.amazon.awssdk:s3")
     implementation("org.flywaydb:flyway-database-postgresql")
     runtimeOnly("org.postgresql:postgresql")
 

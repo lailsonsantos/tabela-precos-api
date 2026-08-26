@@ -17,6 +17,14 @@ spring:
     enabled: true
 
 app:
+  s3:
+    # Vazio desliga a rota de upload: dá para rodar a aplicação inteira sem
+    # nenhuma conta na AWS. O endpoint só é preenchido para apontar ao
+    # LocalStack em desenvolvimento.
+    bucket: ${S3_BUCKET:}
+    regiao: ${AWS_REGION:us-east-1}
+    endpoint: ${S3_ENDPOINT:}
+    validade: ${S3_VALIDADE:15m}
   cors:
     # Endereços do front que podem chamar esta API. Em produção, o domínio do
     # CloudFront entra aqui — e nada de "*".
