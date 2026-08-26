@@ -1,0 +1,17 @@
+# Copie para terraform.tfvars e preencha. O terraform.tfvars é ignorado pelo
+# Git: ele carrega senha de banco e o segredo do JWT.
+
+email_alerta = "voce@exemplo.com"
+
+# Banco no Neon (plano gratuito). Pegue a string de conexão no painel deles.
+banco_url     = "jdbc:postgresql://ep-xxxx.us-east-2.aws.neon.tech/tabela_precos?sslmode=require"
+banco_usuario = "tabela"
+banco_senha   = "troque-isto"
+
+# openssl rand -hex 32
+jwt_segredo = "troque-isto-por-32-caracteres-ou-mais-de-verdade"
+
+# Administrador de serviço que o importador usa. Crie um só para ele, separado
+# do seu login: se vazar, você revoga um sem perder o outro.
+importador_email = "importador@exemplo.com"
+importador_senha = "troque-isto"

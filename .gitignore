@@ -15,3 +15,11 @@ target/
 application-local.properties
 application-local.yml
 .DS_Store
+
+# Terraform
+infra/.terraform/
+infra/.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+crash.log

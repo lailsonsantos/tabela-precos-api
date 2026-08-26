@@ -28,6 +28,9 @@ dependencies {
     // não precisa do cliente de transferência.
     implementation(platform("software.amazon.awssdk:bom:2.34.0"))
     implementation("software.amazon.awssdk:s3")
+    // Traduz o evento do Function URL em requisição de servlet, para o mesmo
+    // código servir no Tomcat local e na função.
+    implementation("com.amazonaws.serverless:aws-serverless-java-container-springboot3:2.1.5")
     implementation("org.flywaydb:flyway-database-postgresql")
     runtimeOnly("org.postgresql:postgresql")
 
@@ -40,17 +43,31 @@ dependencies {
     testImplementation("org.testcontainers:postgresql")
 }
 
+/**
+ * Zip que a Lambda espera. O bootJar do Spring não serve: ele empacota as
+ * dependências dentro de BOOT-INF, num formato que só o carregador de classes
+ * do próprio Spring Boot entende.
+ */
+val pacoteDoLambda by tasks.registering(Zip::class) {
+    archiveFileName.set("api.zip")
+    destinationDirectory.set(layout.buildDirectory.dir("distributions"))
+    from(tasks.named("jar"))
+    from(configurations.runtimeClasspath) { into("lib") }
+}
+
+tasks.named("build") { dependsOn(pacoteDoLambda) }
+
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
 
-    // O Docker 29 recusa versões de API abaixo da 1.40, e o cliente que o
+    // O Docker 29 recusa versões de API abaixo da 1.40 e o cliente que o
     // Testcontainers embute ainda negocia a 1.32 — o daemon responde 400 e o
     // erro que aparece é "Could not find a valid Docker environment", que
-    // manda procurar no lugar errado. Dá para sobrescrever pelo ambiente em
-    // máquinas com Docker antigo.
+    // manda procurar no lugar errado. A 1.43 é o maior denominador comum: o
+    // Docker do runner do GitHub é mais antigo que o de uma máquina atual.
     systemProperty(
         "api.version",
-        providers.environmentVariable("DOCKER_API_VERSION").getOrElse("1.44"))
+        providers.environmentVariable("DOCKER_API_VERSION").getOrElse("1.43"))
     testLogging {
         events("passed", "skipped", "failed")
     }
