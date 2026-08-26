@@ -69,7 +69,9 @@ resource "aws_lambda_function" "api" {
     }
   }
 
-  depends_on = [aws_cloudwatch_log_group.api]
+  # O zip precisa existir no bucket antes da função, e o grupo de log
+  # antes dela também — senão nasce sem retenção.
+  depends_on = [aws_cloudwatch_log_group.api, aws_s3_object.api]
 
   lifecycle {
     ignore_changes = [s3_key, s3_object_version]

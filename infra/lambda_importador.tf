@@ -75,7 +75,9 @@ resource "aws_lambda_function" "importador" {
     }
   }
 
-  depends_on = [aws_cloudwatch_log_group.importador]
+  # O zip precisa existir no bucket antes da função, e o grupo de log
+  # antes dela também — senão nasce sem retenção.
+  depends_on = [aws_cloudwatch_log_group.importador, aws_s3_object.importador]
 
   lifecycle {
     # Quem publica código novo é a pipeline; o Terraform cuida da forma da

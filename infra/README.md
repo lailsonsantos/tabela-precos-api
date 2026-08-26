@@ -17,6 +17,13 @@ Terraform. Comece por `cli/00-verificar.sh`.
 
 ```bash
 cp terraform.tfvars.exemplo terraform.tfvars   # e preencha
+
+# Os zips precisam existir antes: o Terraform os envia ao bucket e só então
+# cria as funções, porque a AWS recusa criar função apontando para objeto que
+# não existe.
+(cd .. && ./gradlew build -x test)
+(cd ../../tabela-precos-importador && ./gradlew :lambda:build -x test)
+
 terraform init
 terraform apply -target=aws_budgets_budget.mensal   # primeiro o alarme
 terraform apply
